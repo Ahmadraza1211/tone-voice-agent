@@ -1,0 +1,11 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch
+torchaudio
+fastapi
+uvicorn
+groq
+kokoro>=0.3.1
+pydub
+python-dotenv
+pydantic
+requests

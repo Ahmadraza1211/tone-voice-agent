@@ -1,0 +1,31 @@
+FROM python:3.10-slim
+
+# Install system audio dependencies required by Kokoro & Pydub
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    espeak-ng \
+    ffmpeg \
+    git \
+    && rm -rf /var/lib/apt/lists/*
+
+# Non-root security user
+RUN useradd -m -u 1000 user
+USER user
+ENV PATH="/home/user/.local/bin:$PATH"
+WORKDIR /home/user/app
+
+# Install dependencies
+COPY --chown=user requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy project files
+COPY --chown=user . .
+
+# Ensure outputs and static directory exist for WAV files
+RUN mkdir -p outputs static/voices
+
+# Render dynamically assigns PORT environment variable
+ENV PORT=10000
+EXPOSE 10000
+
+# Start Uvicorn binding to host 0.0.0.0 and PORT
+CMD ["sh", "-c", "uvicorn app:app --host 0.0.0.0 --port ${PORT}"]
